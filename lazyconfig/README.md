@@ -125,6 +125,31 @@ Los tabstops (`$1`, `$2`, `$0`) permiten saltar entre campos con `Tab`. Esto es 
 
 Además de los prefijos de completado, los **atajos de c-support funcionan igual** en Neovim dentro de archivos `.go` (módulo `go-snippets`): `\sif`, `\sie`, `\sei`, `\sel`, `\sw`, `\ss`, `\sc`, `\sb`, `\sfo`, `\sfr`, `\im`, `\if`, `\is`, `\ipr`, `\isc` y los extras de Go (`\se`, `\sg`, `\schan`, `\stt`, `\sbm`…). Funcionan en modo **normal e insert**. Visual: selección + `\sif`/`\sw`/`\ss`/`\sg` envuelve la selección. `timeoutlen` se ajusta a 400ms para que responda sin demora.
 
+## Snippets de Rust
+
+El equivalente de Rust está en `~/.config/nvim/lua/rust-snippets/` (módulo `rust-snippets`) y los prefijos de completado en `~/.config/nvim/snippets/rust.json` (cargados por blink.cmp), con el mismo estilo que Go:
+
+| Prefix | Snippet |
+|--------|---------|
+| `rmain` | `fn main() { ... }` |
+| `rfunc` / `rresult` / `rasync` / `rtokio` | funciones, `Result`, `async fn` y `#[tokio::main]` |
+| `rif` / `rifelse` / `relseif` / `relse` / `rerr` | condicionales e `if let Err` |
+| `rfor` / `rfori` / `rwhile` / `rloop` | loops `for..in`, rangos, `while` e infinito |
+| `rmatch` / `rcase` | `match` y brazos (`pattern => value`) |
+| `rprintf` / `rscanf` | `println!` y `stdin().read_line()` |
+| `rstruct` / `renum` / `rtrait` / `rimpl` | tipos y trait/impl |
+| `roption` / `rarc` / `rmutex` / `rspawn` | `Option`, `Arc`, `Mutex` y `thread::spawn` |
+| `rtest` / `rbench` / `rjson` | tests, timing y `serde_json::to_string` |
+
+Con la tecla `\` (igual que en Go/C++), en archivos `.rs` funcionan `\sif`, `\sie`, `\sei`, `\sel`, `\sw`, `\sfo`, `\sfr`, `\ss`, `\sc`, `\sb`, `\im`, `\if`, `\is`, `\ipr`, `\isc`, `\se` (if let Err), `\sg` (spawn), `\sl` (loop), `\sen` (enum), `\simp` (impl), `\si` (trait), `\sres`, `\sopt`, `\sarc`, `\smu`, `\stt`, `\sbm`, `\sj`, `\saw` (async) y `\stk` (tokio), en modo normal e insert. Visual: selección + `\sif`/`\sw`/`\ss`/`\sg`/`\sfo`/`\sl` envuelve la selección.
+
+### Compilar y ejecutar Rust
+
+- `\rc`: guarda y corre `cargo build` desde la raíz del proyecto (`Cargo.toml`); errores en quickfix.
+- `\rr`: guarda y corre `cargo run` en un split terminal interactivo.
+
+El extra `lazyvim.plugins.extras.lang.rust` agrega rust-analyzer/formateo; requiere `cargo` en el `PATH`.
+
 ### Chequeo de sintaxis (LSP y lint)
 
 El extra `lazyvim.plugins.extras.lang.go` (importado en `lua/config/lazy.lua`) activa:

@@ -23,6 +23,8 @@ require("lazy").setup({
     { import = "lazyvim.plugins.extras.lang.cmake" },
     -- extra for Go (LSP, formateo y linting)
     { import = "lazyvim.plugins.extras.lang.go" },
+    -- extra for Rust (rust-analyzer, formateo y linting)
+    { import = "lazyvim.plugins.extras.lang.rust" },
     -- import/override with your plugins
     { import = "plugins" },
   },

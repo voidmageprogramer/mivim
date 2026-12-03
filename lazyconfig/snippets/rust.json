@@ -1,0 +1,245 @@
+{
+  "Rust: main": {
+    "prefix": "rmain",
+    "body": [
+      "fn main() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "fn main() function"
+  },
+  "Rust: function": {
+    "prefix": "rfunc",
+    "body": [
+      "fn ${1:name}() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Generic function declaration"
+  },
+  "Rust: result function": {
+    "prefix": "rresult",
+    "body": [
+      "fn ${1:name}() -> Result<(), Box<dyn std::error::Error>> {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Function returning Result"
+  },
+  "Rust: async function": {
+    "prefix": "rasync",
+    "body": [
+      "async fn ${1:name}() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "async fn declaration"
+  },
+  "Rust: tokio main": {
+    "prefix": "rtokio",
+    "body": [
+      "#[tokio::main]",
+      "async fn main() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "tokio async main"
+  },
+  "Rust: if": {
+    "prefix": "rif",
+    "body": [
+      "if ${1:cond} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "if statement"
+  },
+  "Rust: if let Err": {
+    "prefix": "rerr",
+    "body": [
+      "if let Err(${1:e}) = ${2:result} {",
+      "\treturn Err($1);",
+      "}"
+    ],
+    "description": "Standard error check"
+  },
+  "Rust: if else": {
+    "prefix": "rifelse",
+    "body": [
+      "if ${1:cond} {",
+      "\t$0",
+      "} else {",
+      "\t${2:/* ... */}",
+      "}"
+    ],
+    "description": "if / else statement"
+  },
+  "Rust: else if": {
+    "prefix": "relseif",
+    "body": [
+      "} else if ${1:cond} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "else if block"
+  },
+  "Rust: else": {
+    "prefix": "relse",
+    "body": [
+      "else {",
+      "\t$0",
+      "}"
+    ],
+    "description": "else block"
+  },
+  "Rust: for range": {
+    "prefix": "rfor",
+    "body": [
+      "for ${1:v} in ${2:items} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "for .. in loop"
+  },
+  "Rust: classic for": {
+    "prefix": "rfori",
+    "body": [
+      "for i in 0..${1:n} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "C-style range loop"
+  },
+  "Rust: while": {
+    "prefix": "rwhile",
+    "body": [
+      "while ${1:cond} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "while loop"
+  },
+  "Rust: loop": {
+    "prefix": "rloop",
+    "body": [
+      "loop {",
+      "\t$0",
+      "}"
+    ],
+    "description": "infinite loop"
+  },
+  "Rust: match": {
+    "prefix": "rmatch",
+    "body": [
+      "match ${1:x} {",
+      "\t${2:pattern} => ${3:value},",
+      "\t_ => ${0:todo!()},",
+      "}"
+    ],
+    "description": "match expression"
+  },
+  "Rust: match arm": {
+    "prefix": "rcase",
+    "body": "${1:pattern} => ${0:value},",
+    "description": "arm inside match"
+  },
+  "Rust: println": {
+    "prefix": "rprintf",
+    "body": "println!(\"${1:{}}\", ${2:value});",
+    "description": "println! (printf de C)"
+  },
+  "Rust: read line": {
+    "prefix": "rscanf",
+    "body": [
+      "let mut ${1:input} = String::new();",
+      "std::io::stdin().read_line(&mut $1).unwrap();"
+    ],
+    "description": "stdin read_line (scanf de C)"
+  },
+  "Rust: struct": {
+    "prefix": "rstruct",
+    "body": [
+      "struct ${1:Name} {",
+      "\t${2:field}: ${3:Type},",
+      "}"
+    ],
+    "description": "struct declaration"
+  },
+  "Rust: enum": {
+    "prefix": "renum",
+    "body": [
+      "enum ${1:Name} {",
+      "\t${2:Variant},",
+      "}"
+    ],
+    "description": "enum declaration"
+  },
+  "Rust: trait": {
+    "prefix": "rtrait",
+    "body": [
+      "trait ${1:Name} {",
+      "\tfn ${2:method}(&self);",
+      "}"
+    ],
+    "description": "trait declaration"
+  },
+  "Rust: impl": {
+    "prefix": "rimpl",
+    "body": [
+      "impl ${1:Name} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "impl block"
+  },
+  "Rust: Option": {
+    "prefix": "roption",
+    "body": "let ${1:value}: Option<i32> = Some(${2:1});",
+    "description": "Option declaration"
+  },
+  "Rust: thread spawn": {
+    "prefix": "rspawn",
+    "body": [
+      "std::thread::spawn(|| {",
+      "\t$0",
+      "});"
+    ],
+    "description": "Spawn a thread"
+  },
+  "Rust: Arc": {
+    "prefix": "rarc",
+    "body": "let ${1:value} = std::sync::Arc::new(${2:value});",
+    "description": "Arc declaration"
+  },
+  "Rust: Mutex": {
+    "prefix": "rmutex",
+    "body": "let ${1:mu} = std::sync::Mutex::new(());",
+    "description": "Mutex declaration"
+  },
+  "Rust: test": {
+    "prefix": "rtest",
+    "body": [
+      "#[test]",
+      "fn test_${1:name}() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Test function"
+  },
+  "Rust: benchmark": {
+    "prefix": "rbench",
+    "body": [
+      "fn bench_${1:name}() {",
+      "\tlet start = std::time::Instant::now();",
+      "\t$0",
+      "\tprintln!(\"{:?}\", start.elapsed());",
+      "}"
+    ],
+    "description": "Simple timing benchmark"
+  },
+  "Rust: serde_json": {
+    "prefix": "rjson",
+    "body": "serde_json::to_string(&${1:value})?",
+    "description": "serde_json::to_string call"
+  }
+}
