@@ -7,23 +7,24 @@
 -- Or remove existing autocmds by their group name (which is prefixed with `lazyvim_` for the defaults)
 -- e.g. vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
 
--- F3: correr `go vet` sobre el paquete (directorio) del archivo que se esta
--- editando y mostrarlo en la quickfix list. Funciona igual en Linux/RPi/Windows,
--- solo depende de tener `go` en el PATH.
-local function go_vet()
+-- Helpers Go: guardan, ejecutan en el directorio del paquete y reportan en quickfix.
+local function go_pkg_dir()
+  local file = vim.api.nvim_buf_get_name(0)
+  return vim.fs.dirname(file)
+end
+
+local function go_qf_run(cmd, title, ok_msg)
   if vim.fn.executable("go") == 0 then
-    vim.notify("go vet: no se encontro 'go' en el PATH", vim.log.levels.ERROR)
+    vim.notify(title .. ": no se encontro 'go' en el PATH", vim.log.levels.ERROR)
     return
   end
 
-  vim.cmd("silent! update") -- guarda el archivo si tiene cambios
+  vim.cmd("silent! update")
 
-  local file = vim.api.nvim_buf_get_name(0)
-  local dir = vim.fs.dirname(file)
+  local dir = go_pkg_dir()
+  vim.notify(title .. ": ejecutando...", vim.log.levels.INFO)
 
-  vim.notify("go vet: analizando paquete...", vim.log.levels.INFO)
-
-  vim.system({ "go", "vet", "." }, { cwd = dir, text = true }, function(res)
+  vim.system(cmd, { cwd = dir, text = true }, function(res)
     vim.schedule(function()
       local raw = {}
       for _, s in ipairs({ res.stdout, res.stderr }) do
@@ -34,42 +35,81 @@ local function go_vet()
         end
       end
 
-      -- `go vet .` reporta rutas relativas al cwd del proceso (./archivo.go:l:c: msg).
-      -- Las volvemos absolutas para que la quickfix list pueda saltar al archivo
-      -- sin importar cual sea el cwd de Neovim.
       local lines = {}
       for _, line in ipairs(raw) do
         local relfile, lnum, col, msg = line:match("^%.?[/\\]?([^:]+):(%d+):(%d+):%s*(.*)$")
         if relfile then
           lines[#lines + 1] = dir .. "/" .. relfile .. ":" .. lnum .. ":" .. col .. ": " .. msg
+        else
+          local relfile2, lnum2, msg2 = line:match("^%.?[/\\]?([^:]+):(%d+):%s*(.*)$")
+          if relfile2 then
+            lines[#lines + 1] = dir .. "/" .. relfile2 .. ":" .. lnum2 .. ":1: " .. msg2
+          end
         end
       end
 
-      vim.fn.setqflist({}, " ", { title = "go vet", lines = lines, efm = "%f:%l:%c: %m" })
-
+      vim.fn.setqflist({}, " ", { title = title, lines = lines, efm = "%f:%l:%c: %m" })
       local items = vim.fn.getqflist()
+
       if #items == 0 then
         if res.code == 0 then
-          vim.notify("go vet: sin problemas", vim.log.levels.INFO)
+          vim.notify(ok_msg, vim.log.levels.INFO)
         else
-          vim.notify("go vet: fallo (code " .. res.code .. ")\n" .. table.concat(raw, "\n"), vim.log.levels.ERROR)
+          vim.notify(title .. ": fallo (code " .. res.code .. ")\n" .. table.concat(raw, "\n"), vim.log.levels.ERROR)
         end
       else
         vim.cmd("copen")
-        vim.notify(("go vet: %d problema(s)"):format(#items), vim.log.levels.WARN)
+        vim.notify((title .. ": %d problema(s)"):format(#items), vim.log.levels.WARN)
       end
     end)
   end)
 end
 
+local function go_vet()
+  go_qf_run({ "go", "vet", "." }, "go vet", "go vet: sin problemas")
+end
+
+local function go_build()
+  go_qf_run({ "go", "build", "." }, "go build", "go build: compilacion exitosa")
+end
+
+local function go_run()
+  if vim.fn.executable("go") == 0 then
+    vim.notify("go run: no se encontro 'go' en el PATH", vim.log.levels.ERROR)
+    return
+  end
+
+  vim.cmd("silent! update")
+
+  local dir = go_pkg_dir()
+  vim.cmd("botright 12split")
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_win_set_buf(0, buf)
+  vim.fn.termopen({ "go", "run", "." }, { cwd = dir })
+  vim.cmd("startinsert")
+end
+
 vim.api.nvim_create_autocmd("FileType", {
-  group = vim.api.nvim_create_augroup("go-vet-f3", { clear = true }),
+  group = vim.api.nvim_create_augroup("go-keymaps", { clear = true }),
   pattern = "go",
   callback = function(ev)
-    vim.keymap.set("n", "<F3>", go_vet, { buffer = ev.buf, desc = "go vet (paquete actual)" })
+    local opts = { buffer = ev.buf }
+    vim.keymap.set("n", "<F3>", go_vet, vim.tbl_extend("force", opts, { desc = "go vet (paquete actual)" }))
     vim.keymap.set("i", "<F3>", function()
       vim.cmd("stopinsert")
       go_vet()
-    end, { buffer = ev.buf, desc = "go vet (paquete actual)" })
+    end, vim.tbl_extend("force", opts, { desc = "go vet (paquete actual)" }))
+
+    vim.keymap.set("n", "\\rc", go_build, vim.tbl_extend("force", opts, { desc = "Go: guardar y compilar" }))
+    vim.keymap.set("i", "\\rc", function()
+      vim.cmd("stopinsert")
+      go_build()
+    end, vim.tbl_extend("force", opts, { desc = "Go: guardar y compilar" }))
+
+    vim.keymap.set("n", "\\rr", go_run, vim.tbl_extend("force", opts, { desc = "Go: guardar y ejecutar" }))
+    vim.keymap.set("i", "\\rr", function()
+      vim.cmd("stopinsert")
+      go_run()
+    end, vim.tbl_extend("force", opts, { desc = "Go: guardar y ejecutar" }))
   end,
 })
